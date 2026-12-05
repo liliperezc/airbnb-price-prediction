@@ -232,7 +232,192 @@ These findings demonstrate the importance of evaluating multiple metrics rather 
 MLflow was used to record model parameters, evaluation metrics, prediction visualizations, and serialized models.
 
 
-## 8. Reproducibility Verification
+### 7.1. Experiment Runs
+
+The five experimental configurations were tracked and compared using MLflow.
+
+![MLflow Experiments](Screenshots/mlflow_experiments.png)
+
+### 7.2. Model Performance Comparison
+
+The models were compared using MAE, RMSE, and R².
+
+![Model Comparison](Screenshots/mlflow_metrics.png)
+
+### 7.3. Best Model Parameters
+
+![Best Model Parameters](Screenshots/mlflow_best_model_parameters.png)
+
+### 7.4. Best Model Metrics
+
+![Best Model Metrics](Screenshots/mlflow_best_model_metrics.png)
+
+### 7.5. Model Artifacts
+
+Prediction visualizations, evaluation results, and serialized models were stored using MLflow.
+
+![Model Artifacts](Screenshots/mlflow_artifacts.png)
+
+### 7.6. Model Registry
+
+The best-performing model was registered and assigned the `champion` alias for future inference.
+
+![Model Registry](Screenshots/mlflow_registry.png)
+
+
+## 8. Repository Structure
+
+```text
+airbnb-price-prediction/
+├── Notebooks/
+│   ├── 01_data_access.ipynb
+│   ├── 02_eda_preprocessing.ipynb
+│   ├── 03_model_training.ipynb
+│   └── 04_model_registry.ipynb
+├── Screenshots/
+│   ├── mlflow_experiments.png
+│   ├── mlflow_metrics.png
+│   ├── mlflow_best_model_parameters.png
+│   ├── mlflow_best_model_metrics.png
+│   ├── mlflow_artifacts.png
+│   └── mlflow_registry.png
+├── .env.example
+├── .gitignore
+├── requirements.txt
+└── README.md
+```
+
+Local datasets, virtual environments, AWS credentials,
+MLflow databases, and generated model artifacts are excluded
+from version control.
+
+
+## 9. Setup and Execution Instructions
+
+### 9.1. Prerequisites
+
+- Python 3.14.2
+- Git
+- AWS account with access to an S3 bucket
+- Configured AWS credentials
+- VS Code or Jupyter Notebook
+
+### 9.2. Clone the Repository
+
+```bash
+git clone https://github.com/liliperezc/airbnb-price-prediction.git
+cd airbnb-price-prediction
+```
+
+### 9.3. Create and Activate a Virtual Environment
+
+The following commands are intended for Windows PowerShell.
+
+```powershell
+py -3.14 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+```
+
+### 9.4. Install Dependencies
+
+```powershell
+python -m pip install -r requirements.txt
+```
+
+Verify dependency compatibility:
+
+```powershell
+python -m pip check
+```
+
+### 9.5. Configure AWS S3
+
+Obtain the Airbnb New York City 2019 dataset (AB_NYC_2019)
+and upload the original CSV file to an accessible AWS S3 bucket.
+
+The AWS identity must have permission to retrieve the dataset
+using the `s3:GetObject` action.
+
+Configure an AWS credentials profile using the standard AWS
+credentials file located outside the project directory:
+
+```text
+C:\Users\<username>\.aws\credentials
+```
+
+Create the local environment configuration file:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Update the `.env` file with your own AWS configuration:
+
+```env
+AWS_PROFILE=your-aws-profile
+AWS_DEFAULT_REGION=your-aws-region
+S3_BUCKET_NAME=your-bucket-name
+S3_FILE_KEY=raw_data/listings.csv
+```
+
+The S3 file key must match the actual location of the dataset
+inside the bucket.
+
+AWS credentials and the `.env` file must not be committed
+to GitHub.
+
+### 9.6. Start the MLflow Tracking Server
+
+From the project root directory, with the virtual environment
+activated, execute:
+
+```powershell
+mlflow server --backend-store-uri sqlite:///mlflow.db --artifacts-destination ./mlartifacts --host 127.0.0.1 --port 5000
+```
+
+Open the MLflow interface:
+
+http://127.0.0.1:5000
+
+Keep the MLflow server running while executing the notebooks.
+
+The SQLite database and model artifacts are generated locally.
+
+### 9.7. Execute the Notebooks
+
+Open the project in VS Code and select the Python kernel
+associated with the `.venv` virtual environment.
+
+Execute the notebooks sequentially:
+
+| Order | Notebook                   | Purpose                              |
+| ----: | -------------------------- | ------------------------------------ |
+|     1 | 01_data_access.ipynb       | Retrieve the dataset from AWS S3     |
+|     2 | 02_eda_preprocessing.ipynb | Clean and prepare the dataset        |
+|     3 | 03_model_training.ipynb    | Train, evaluate, and track models    |
+|     4 | 04_model_registry.ipynb    | Register and validate the best model |
+
+The notebook working directory must be the `Notebooks/`
+directory because relative project paths are resolved from
+its parent directory.
+
+The raw and processed data directories are created
+automatically during notebook execution.
+
+### 9.8. Verify the Results
+
+After executing all notebooks, verify that:
+
+- The original dataset was successfully retrieved from AWS S3.
+- The processed dataset contains 48,884 records.
+- All five model experiments appear in MLflow.
+- Random Forest with a log-transformed target is selected
+  as the best-performing model.
+- The model is registered as `Airbnb_Price_Prediction`.
+- The registered model has the `champion` alias.
+- A prediction is successfully generated for a new listing.
+
+## 10. Reproducibility Verification
 
 The complete project was tested in a separate directory using a newly created virtual environment, Python 3.14.2, and the
 dependencies specified in `requirements.txt`.
@@ -263,7 +448,7 @@ experiment environment.
 These results demonstrate that the end-to-end workflow can be reproduced without relying on previously generated
 datasets, trained models, or hardcoded MLflow run IDs.
 
-## 9. Limitations and Future Improvements
+## 11. Limitations and Future Improvements
 
 ### Limitations
 
@@ -284,3 +469,14 @@ datasets, trained models, or hardcoded MLflow run IDs.
 - Investigate alternative approaches to improve predictions
   for high-priced listings.
 - Automate the data preprocessing and model training workflow.
+
+
+## 12. Conclusion
+
+This project successfully implemented a reproducible machine learning workflow integrating AWS S3, Scikit-learn, and MLflow.
+
+Random Forest with a log-transformed target achieved the best validation performance, reducing MAE by approximately 40.07% and RMSE by 15.38% compared with the baseline model.
+
+Although the model remains sensitive to extremely expensive listings, the project demonstrates the importance of data
+preprocessing, experiment tracking, model comparison, reproducibility, and model registration in machine learning
+workflows.
