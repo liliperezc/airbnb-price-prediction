@@ -332,14 +332,11 @@ python -m pip check
 
 ### 9.5. Configure AWS S3
 
-Obtain the Airbnb New York City 2019 dataset (AB_NYC_2019)
-and upload the original CSV file to an accessible AWS S3 bucket.
+Use the Airbnb New York City 2019 dataset (AB_NYC_2019) provided by the instructor and upload the original CSV file to an accessible AWS S3 bucket.
 
-The AWS identity must have permission to retrieve the dataset
-using the `s3:GetObject` action.
+The AWS identity must have permission to retrieve the dataset using the `s3:GetObject` action.
 
-Configure an AWS credentials profile using the standard AWS
-credentials file located outside the project directory:
+Configure an AWS credentials profile using the standard AWS credentials file located outside the project directory:
 
 ```text
 C:\Users\<username>\.aws\credentials
