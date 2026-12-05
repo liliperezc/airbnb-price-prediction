@@ -1,0 +1,35 @@
+# Virtual environments
+.venv/
+venv/
+
+# Environment variables and credentials
+.env
+.env.*
+!.env.example
+.aws/
+
+# Local datasets
+data/
+
+# MLflow local storage
+mlruns/
+mlartifacts/
+mlflow.db
+mlflow.db-*
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Jupyter checkpoints
+.ipynb_checkpoints/
+
+# Generated local artifacts
+artifacts/
+
+# IDE configuration
+.vscode/
+
+# Operating system files
+.DS_Store
+Thumbs.db
